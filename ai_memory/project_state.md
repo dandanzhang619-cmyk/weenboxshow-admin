@@ -127,3 +127,4 @@
 - 新增 `handoff/README.md`、`handoff/docs/DEVELOPMENT_NOTES.md`、`handoff/docs/API_TODO.md`、`handoff/docs/DATA_MODEL_DRAFT.md`。
 - 已生成压缩包 `weenboxshow-dev-handoff.zip`，可直接发给开发。
 - 已对交接源码执行 JavaScript 语法检查，通过。
+- 新增根目录 `AGENTS.md`，用于给后续 Coding Agent 和开发人员说明项目边界、当前内部运营后台模块、管理员/销售/财务权限、订单规则、交接目录、验证方式和 Git 注意事项。

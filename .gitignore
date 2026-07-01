@@ -15,6 +15,7 @@ build/
 coverage/
 
 # Tool caches and temporary files
+.agents/
 .cache/
 .tmp/
 tmp/
