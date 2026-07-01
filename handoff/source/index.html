@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeenBox Show 运营管理后台</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: rgba(255,255,255,.88);
+      --surface-2: #f7f7fa;
+      --nav: #181818;
+      --nav-soft: #242424;
+      --primary: #7b6ff2;
+      --primary-dark: #6558df;
+      --primary-soft: #f4f2ff;
+      --text: #171717;
+      --text-2: #6d7380;
+      --text-3: #9ca1ab;
+      --line: rgba(24,24,24,.08);
+      --yellow: #ffcb0a;
+      --green: #198f63;
+      --green-soft: #e9f7f1;
+      --orange: #cf7920;
+      --orange-soft: #fff3e5;
+      --red: #cf4c52;
+      --red-soft: #fff0f1;
+      --blue: #3478d4;
+      --blue-soft: #edf5ff;
+      --shadow: 0 18px 48px rgba(24,24,24,.065);
+      --radius: 20px;
+      --sidebar: 238px;
+      --motion-fast: 180ms;
+      --motion-base: 260ms;
+      --motion-ease: cubic-bezier(.22,.61,.36,1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 1180px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 78% 7%, rgba(199,185,255,.22), transparent 18%),
+        linear-gradient(180deg, #f8f9fb 0%, #fff 46%, #f7f8fb 100%);
+      background-attachment: fixed;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      width: var(--sidebar);
+      padding: 24px 16px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 12% 0, rgba(199,185,255,.12), transparent 22%),
+        linear-gradient(180deg, #181818, #101010);
+      box-shadow: 12px 0 40px rgba(16,16,16,.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 48px;
+      padding: 0 10px 22px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #8f83f8, #6c60e7);
+      box-shadow: 0 12px 28px rgba(123,111,242,.24);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 14px; font-weight: 900; letter-spacing: 0; }
+    .brand small { margin-top: 3px; color: rgba(255,255,255,.46); font-size: 8px; letter-spacing: .5px; }
+    .nav-label {
+      margin: 26px 12px 9px;
+      color: rgba(255,255,255,.32);
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+    .nav { display: grid; gap: 5px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 43px;
+      padding: 0 13px;
+      color: rgba(255,255,255,.62);
+      background: transparent;
+      border: 0;
+      border-radius: 11px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--motion-fast) var(--motion-ease);
+    }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,.065); transform: translateX(2px); }
+    .nav-item.active {
+      color: #171717;
+      background: linear-gradient(90deg, #f4f2ff, #ddd6ff);
+      box-shadow: 0 10px 24px rgba(123,111,242,.16);
+      font-weight: 800;
+    }
+    .nav-icon {
+      display: grid;
+      place-items: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      color: inherit;
+      background: rgba(255,255,255,.07);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-item.active .nav-icon { color: #fff; background: #181818; }
+    .nav-badge {
+      margin-left: auto;
+      padding: 2px 6px;
+      color: rgba(255,255,255,.55);
+      background: rgba(255,255,255,.08);
+      border-radius: 99px;
+      font-size: 7px;
+    }
+    .side-profile {
+      position: absolute;
+      right: 16px;
+      bottom: 18px;
+      left: 16px;
+      padding: 14px;
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.045));
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.14);
+    }
+    .side-profile-row { display: flex; align-items: center; gap: 10px; }
+    .mini-avatar, .avatar {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--primary);
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .mini-avatar { width: 34px; height: 34px; font-size: 11px; background: #fff; color: #181818; }
+    .side-profile b, .side-profile span { display: block; }
+    .side-profile b { font-size: 11px; font-weight: 800; }
+    .side-profile span { margin-top: 3px; color: rgba(255,255,255,.46); font-size: 9px; }
+    .main { margin-left: var(--sidebar); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      padding: 0 30px;
+      background: rgba(255,255,255,.62);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .crumb { color: var(--text-3); font-size: 12px; }
+    .crumb b { margin-left: 8px; color: var(--text); font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .icon-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      box-shadow: 0 7px 18px rgba(24,24,24,.04);
+    }
+    .icon-button i { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--yellow); border: 2px solid #fff; border-radius: 50%; }
+    .role-switch {
+      height: 36px;
+      padding: 0 31px 0 11px;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      outline: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .user { display: flex; align-items: center; gap: 9px; padding-left: 3px; }
+    .avatar { width: 36px; height: 36px; font-size: 11px; background: #181818; }
+    .user b, .user span { display: block; }
+    .user b { font-size: 11px; font-weight: 800; }
+    .user span { margin-top: 3px; color: var(--text-3); font-size: 9px; }
+    .content { padding: 28px 30px 48px; }
+    .page { display: none; animation: fade .2s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 21px;
+    }
+    .page-head h1 { margin: 0 0 7px; font-size: 27px; font-weight: 900; letter-spacing: 0; }
+    .page-head p { margin: 0; color: var(--text-2); font-size: 13px; }
+    .head-actions { display: flex; align-items: center; gap: 9px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 37px;
+      padding: 0 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(24,24,24,.045);
+      transition: var(--motion-fast) var(--motion-ease);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(24,24,24,.1); }
+    .btn:active { transform: translateY(0) scale(.98); }
+    .btn-primary { color: #fff; background: #181818; border-color: #181818; }
+    .btn-primary:hover { background: #303030; }
+    .btn-soft { color: var(--primary); background: var(--primary-soft); border-color: transparent; }
+    .btn-sm { min-height: 30px; padding: 0 10px; font-size: 9px; }
+    .btn-danger { color: var(--red); background: var(--red-soft); border-color: transparent; }
+    .period-filter { position: relative; }
+    .period-tabs { display: flex; padding: 3px; background: rgba(24,24,24,.055); border-radius: 999px; }
+    .period-tab {
+      min-width: 48px;
+      height: 30px;
+      padding: 0 10px;
+      color: var(--text-2);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .period-tab.active { color: #fff; background: #181818; box-shadow: 0 7px 18px rgba(24,24,24,.14); font-weight: 800; }
+    .date-panel {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      z-index: 45;
+      display: none;
+      width: 310px;
+      padding: 15px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 22px 54px rgba(24,24,24,.14);
+    }
+    .date-panel.open { display: block; animation: datePanelIn .18s ease; }
+    @keyframes datePanelIn { from { opacity: 0; transform: translateY(-4px); } }
+    .date-panel-title { margin-bottom: 12px; font-size: 12px; font-weight: 900; }
+    .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .date-field { display: grid; gap: 6px; }
+    .date-field label { color: var(--text-3); font-size: 10px; font-weight: 700; }
+    .date-field input {
+      width: 100%;
+      height: 35px;
+      padding: 0 8px;
+      color: var(--text-2);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      font-size: 11px;
+    }
+    .date-panel-note { margin: 10px 0 12px; color: var(--text-3); font-size: 10px; line-height: 1.6; }
+    .date-panel-actions { display: flex; justify-content: flex-end; gap: 7px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: border-color var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease);
+    }
+    .card:hover { border-color: rgba(123,111,242,.18); box-shadow: 0 22px 54px rgba(24,24,24,.085); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .metric { position: relative; overflow: hidden; padding: 19px; min-height: 130px; }
+    .metric::after { content: ""; position: absolute; right: -23px; bottom: -34px; width: 90px; height: 90px; border: 18px solid var(--primary-soft); border-radius: 50%; opacity: .55; }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-2); font-size: 12px; }
+    .metric-icon { display: grid; place-items: center; width: 34px; height: 34px; color: #6558df; background: var(--primary-soft); border: 1px solid rgba(123,111,242,.1); border-radius: 11px; font-weight: 900; }
+    .metric-value { margin: 17px 0 7px; font-size: 28px; font-weight: 900; letter-spacing: 0; }
+    .metric-note { color: var(--text-3); font-size: 11px; }
+    .up { color: var(--green); }
+    .dashboard-grid { display: grid; grid-template-columns: 1.35fr .75fr; gap: 14px; margin-top: 14px; }
+    .card-pad { padding: 20px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .card-head h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .card-head span { color: var(--text-3); font-size: 11px; }
+    .chart-wrap { display: grid; grid-template-columns: 1fr 160px; align-items: center; min-height: 250px; gap: 15px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 18px; height: 190px; padding: 15px 8px 24px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 45px, #f0f1f5 46px); }
+    .bar-group { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 100%; position: relative; }
+    .bar { width: 11px; min-height: 5px; border-radius: 5px 5px 2px 2px; background: var(--primary); transition: .3s; }
+    .bar.secondary { background: #d8d1fa; }
+    .bar-group label { position: absolute; bottom: -20px; color: var(--text-3); font-size: 8px; }
+    .chart-summary { padding: 18px; background: linear-gradient(145deg, #f7f7fa, #f4f2ff); border: 1px solid rgba(123,111,242,.08); border-radius: 16px; }
+    .chart-summary span, .chart-summary strong { display: block; }
+    .chart-summary span { color: var(--text-3); font-size: 10px; }
+    .chart-summary strong { margin: 6px 0 16px; font-size: 19px; font-weight: 900; }
+    .legend { display: grid; gap: 9px; color: var(--text-2); font-size: 10px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 3px; background: var(--primary); }
+    .legend .light { background: #d8d1fa; }
+    .donut-wrap { display: grid; place-items: center; min-height: 250px; }
+    .donut {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0 46%, #44a785 46% 78%, #e3a14d 78% 100%);
+      cursor: pointer;
+      transition: transform .18s, filter .18s;
+    }
+    .donut:hover { transform: scale(1.025); filter: drop-shadow(0 8px 13px rgba(50,42,91,.12)); }
+    .donut::before { content: ""; width: 91px; height: 91px; background: #fff; border-radius: 50%; }
+    .donut-label { position: absolute; text-align: center; }
+    .donut-label strong, .donut-label span { display: block; }
+    .donut-label strong { font-size: 23px; font-weight: 900; }
+    .donut-label span { margin-top: 4px; color: var(--text-3); font-size: 10px; }
+    .plan-legend { display: grid; gap: 10px; width: 100%; margin-top: 20px; }
+    .plan-row { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 0 -7px; padding: 7px; border-radius: 9px; font-size: 11px; cursor: default; transition: .16s; }
+    .plan-row:hover, .plan-row.active { background: var(--surface-2); transform: translateX(2px); }
+    .plan-row div { color: var(--text-2); }
+    .plan-row i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; }
+    .chart-tooltip {
+      position: fixed;
+      z-index: 110;
+      display: none;
+      min-width: 112px;
+      padding: 9px 11px;
+      color: #fff;
+      background: #242631;
+      border-radius: 9px;
+      box-shadow: 0 10px 28px rgba(20,22,33,.22);
+      font-size: 9px;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+    .chart-tooltip.show { display: block; }
+    .chart-tooltip strong { display: block; font-size: 10px; }
+    .table-card { margin-top: 14px; overflow: hidden; }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 17px 19px; border-bottom: 1px solid var(--line); }
+    .table-toolbar h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .filters { display: flex; gap: 8px; }
+    .input, .select {
+      height: 34px;
+      padding: 0 11px;
+      color: var(--text-2);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      font-size: 11px;
+    }
+    .input { width: 200px; }
+    .input:focus, .select:focus { border-color: #b5a8ef; box-shadow: 0 0 0 3px rgba(115,87,232,.08); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid rgba(24,24,24,.055); text-align: left; font-size: 11px; white-space: nowrap; }
+    th { color: var(--text-3); background: rgba(247,248,251,.82); font-weight: 800; }
+    td { color: var(--text-2); }
+    td strong { color: var(--text); font-size: 12px; }
+    tbody tr { transition: .15s; }
+    tbody tr:hover { background: rgba(244,242,255,.55); }
+    .company-cell { display: flex; align-items: center; gap: 9px; }
+    .company-logo { display: grid; place-items: center; width: 29px; height: 29px; color: var(--primary); background: var(--primary-soft); border-radius: 8px; font-size: 10px; font-weight: 700; }
+    .tag { display: inline-flex; align-items: center; min-height: 23px; padding: 0 9px; border-radius: 99px; font-size: 9px; font-weight: 800; }
+    .tag-green { color: var(--green); background: var(--green-soft); }
+    .tag-orange { color: var(--orange); background: var(--orange-soft); }
+    .tag-purple { color: var(--primary); background: var(--primary-soft); }
+    .tag-blue { color: var(--blue); background: var(--blue-soft); }
+    .tag-gray { color: var(--text-2); background: #eff0f3; }
+    .link-button { color: #6558df; background: none; border: 0; font-size: 11px; font-weight: 800; }
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .plan-card { padding: 21px; }
+    .plan-card.featured { border-color: #cfc4fa; box-shadow: 0 13px 35px rgba(115,87,232,.12); }
+    .plan-card h3 { margin: 0; font-size: 16px; font-weight: 900; }
+    .plan-price { margin: 18px 0 5px; font-size: 27px; font-weight: 900; }
+    .plan-price small { color: var(--text-3); font-size: 10px; font-weight: 400; }
+    .plan-desc { min-height: 38px; color: var(--text-2); font-size: 11px; line-height: 1.65; }
+    .quota-box { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 18px 0 2px; }
+    .quota-item { padding: 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; }
+    .quota-item span { display: block; margin-bottom: 5px; color: var(--text-3); font-size: 10px; font-weight: 800; }
+    .quota-item strong { display: block; color: var(--text); font-size: 16px; font-weight: 950; letter-spacing: -.02em; }
+    .benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 16px; margin: 18px 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .benefits span { display: flex; align-items: flex-start; gap: 8px; color: var(--text-2); font-size: 11px; line-height: 1.55; }
+    .benefits span::before { content: "✓"; flex: 0 0 16px; width: 16px; height: 16px; display: grid; place-items: center; color: var(--green); background: rgba(68,167,133,.12); border-radius: 50%; font-size: 10px; font-weight: 900; }
+    .logic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    .logic-card { padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.72); }
+    .logic-card b { display: block; margin-bottom: 6px; font-size: 12px; }
+    .logic-card span { color: var(--text-2); font-size: 11px; line-height: 1.7; }
+    .notice { margin-bottom: 14px; padding: 14px 16px; color: #574aad; background: rgba(244,242,255,.88); border: 1px solid rgba(123,111,242,.18); border-radius: 14px; font-size: 11px; line-height: 1.7; }
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; color: var(--text-3); font-size: 10px; }
+    .page-buttons { display: flex; gap: 5px; }
+    .page-buttons button { width: 27px; height: 27px; color: var(--text-2); background: #fff; border: 1px solid var(--line); border-radius: 7px; font-size: 8px; }
+    .page-buttons button.active { color: #fff; background: var(--primary); border-color: var(--primary); }
+    .empty-role { display: none; padding: 45px; text-align: center; color: var(--text-2); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      place-items: center;
+      padding: 30px;
+      background: rgba(17,18,27,.52);
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: 520px; max-height: 88vh; overflow: auto; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 28px 80px rgba(18,20,31,.2); backdrop-filter: blur(18px); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 21px; border-bottom: 1px solid var(--line); }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+    .modal-close { width: 32px; height: 32px; color: var(--text-2); background: #f3f4f7; border: 0; border-radius: 50%; }
+    .modal-body { padding: 21px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--text-2); font-size: 10px; font-weight: 800; }
+    .field .input, .field .select { width: 100%; height: 39px; }
+    .quote-preview { grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 12px; align-items: stretch; padding: 16px; background: linear-gradient(145deg, #f8f8fa, #f4f2ff); border: 1px solid rgba(123,111,242,.16); border-radius: 18px; }
+    .quote-preview span { color: var(--text-3); font-size: 10px; font-weight: 800; }
+    .quote-preview strong { display: block; margin-top: 6px; font-size: 24px; font-weight: 950; letter-spacing: -.03em; }
+    .quote-preview p { margin: 8px 0 0; color: var(--text-2); font-size: 11px; line-height: 1.65; }
+    .quote-lines { display: grid; gap: 8px; align-content: center; padding-left: 12px; border-left: 1px solid rgba(123,111,242,.18); }
+    .quote-lines div { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); font-size: 11px; }
+    .quote-lines b { color: var(--text); font-weight: 900; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 15px 21px; border-top: 1px solid var(--line); }
+    .detail-list { display: grid; gap: 0; }
+    .detail-row { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+    .detail-row span { color: var(--text-3); }
+    .detail-section { margin-top: 17px; padding: 16px; background: linear-gradient(145deg, #f8f8fa, #f4f2ff); border: 1px solid rgba(123,111,242,.1); border-radius: 16px; }
+    .detail-section:first-child { margin-top: 0; }
+    .detail-section h4 { margin: 0 0 10px; font-size: 12px; font-weight: 900; }
+    .audit-note { margin: 0 0 14px; padding: 13px 14px; color: #7a4c16; background: var(--orange-soft); border-radius: 13px; font-size: 11px; line-height: 1.65; }
+    .inline-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      min-width: 260px;
+      padding: 14px 16px;
+      color: #fff;
+      background: #242631;
+      border-radius: 11px;
+      box-shadow: 0 15px 40px rgba(20,22,33,.23);
+      font-size: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1250px) {
+      :root { --sidebar: 220px; }
+      .content { padding: 24px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div><strong>WeenBox Show</strong><small>OPERATIONS CONSOLE</small></div>
+      </div>
+      <div class="nav-label">运营管理</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">01</span>数据总览</button>
+        <button class="nav-item" data-page="customers"><span class="nav-icon">02</span>客户管理</button>
+        <button class="nav-item" data-page="orders"><span class="nav-icon">03</span>订单管理</button>
+        <button class="nav-item" data-page="pricing"><span class="nav-icon">04</span>套餐定价</button>
+        <button class="nav-item admin-only" data-page="accounts"><span class="nav-icon">05</span>账号权限</button>
+        <button class="nav-item admin-only" data-page="logs"><span class="nav-icon">06</span>操作日志</button>
+        <button class="nav-item admin-only" data-page="agents"><span class="nav-icon">07</span>代理管理<span class="nav-badge">预留</span></button>
+      </nav>
+      <div class="side-profile">
+        <div class="side-profile-row">
+          <div class="mini-avatar">管</div>
+          <div><b id="sideRoleName">平台管理员</b><span>内部运营系统</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">WeenBox Show <b id="pageCrumb">数据总览</b></div>
+        <div class="top-actions">
+          <button class="icon-button" title="消息通知">通<i></i></button>
+          <select class="role-switch" id="roleSwitch" aria-label="切换演示角色">
+            <option value="admin">管理员视角</option>
+            <option value="finance">财务视角</option>
+            <option value="sales">销售视角</option>
+          </select>
+          <div class="user">
+            <div class="avatar" id="topAvatar">管</div>
+            <div><b id="topUserName">陈管理员</b><span id="topRoleName">超级管理员</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="dashboard">
+          <div class="page-head">
+            <div><h1>数据总览</h1><p>查看 WeenBox Show 当期经营表现与客户概况。</p></div>
+            <div class="head-actions">
+              <div class="period-filter" id="periodFilter">
+                <div class="period-tabs">
+                  <button class="period-tab" data-period="今日">今日</button>
+                  <button class="period-tab active" data-period="本月">本月</button>
+                  <button class="period-tab" data-period="本年">本年</button>
+                  <button class="period-tab" data-period="自定义">自定义</button>
+                </div>
+                <div class="date-panel" id="datePanel">
+                  <div class="date-panel-title">选择统计时间范围</div>
+                  <div class="date-fields">
+                    <div class="date-field"><label>开始日期</label><input id="customStart" type="date" value="2026-04-01"></div>
+                    <div class="date-field"><label>结束日期</label><input id="customEnd" type="date" value="2026-06-11"></div>
+                  </div>
+                  <div class="date-panel-note" id="dateGranularityNote">当前跨度 72 天，趋势图将按周展示。</div>
+                  <div class="date-panel-actions"><button class="btn btn-sm" id="dateCancel">取消</button><button class="btn btn-primary btn-sm" id="dateApply">应用筛选</button></div>
+                </div>
+              </div>
+              <button class="btn" onclick="showToast('经营数据已导出')">导出数据</button>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="card metric"><div class="metric-top"><span>成交金额</span><span class="metric-icon">¥</span></div><div class="metric-value" id="revenueMetric">¥ 428,600</div><div class="metric-note"><span class="up">较上月 +18.6%</span> · 仅统计已支付订单</div></div>
+            <div class="card metric"><div class="metric-top"><span>购买插件数</span><span class="metric-icon">插</span></div><div class="metric-value" id="companyMetric">286</div><div class="metric-note"><span class="up">本月新增 39 个</span> · 按被保护对象统计</div></div>
+            <div class="card metric"><div class="metric-top"><span>本月回填订单</span><span class="metric-icon">单</span></div><div class="metric-value" id="orderMetric">42</div><div class="metric-note">以销售回填成交为主</div></div>
+            <div class="card metric"><div class="metric-top"><span>待审核订单</span><span class="metric-icon">审</span></div><div class="metric-value" id="pendingMetric">6</div><div class="metric-note"><span style="color:var(--orange)" id="pendingMetricNote">销售已回填，待财务审核</span></div></div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="card card-pad">
+              <div class="card-head"><h3>成交趋势</h3><span id="periodLabel">本月每日成交金额</span></div>
+              <div class="chart-wrap">
+                <div class="bar-chart" id="barChart">
+                  <div class="bar-group"><div class="bar secondary" style="height:40%"></div><div class="bar" style="height:55%"></div><label>1-5日</label></div>
+                  <div class="bar-group"><div class="bar secondary" style="height:52%"></div><div class="bar" style="height:72%"></div><label>6-10日</label></div>
+                  <div class="bar-group"><div class="bar secondary" style="height:46%"></div><div class="bar" style="height:62%"></div><label>11-15日</label></div>
+                  <div class="bar-group"><div class="bar secondary" style="height:60%"></div><div class="bar" style="height:84%"></div><label>16-20日</label></div>
+                  <div class="bar-group"><div class="bar secondary" style="height:63%"></div><div class="bar" style="height:76%"></div><label>21-25日</label></div>
+                  <div class="bar-group"><div class="bar secondary" style="height:50%"></div><div class="bar" style="height:91%"></div><label>26-30日</label></div>
+                </div>
+                <div class="chart-summary">
+                  <span>本期成交</span><strong id="currentRevenue">¥ 428,600</strong>
+                  <span>上期成交</span><strong id="previousRevenue">¥ 361,400</strong>
+                  <div class="legend"><div><i></i>当前周期</div><div><i class="light"></i>上一周期</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card card-pad">
+              <div class="card-head"><h3>套餐分布</h3><span>有效客户</span></div>
+              <div class="donut-wrap">
+                <div class="donut" id="planDonut"><div class="donut-label"><strong id="donutValue">186</strong><span id="donutCaption">企业总数</span></div></div>
+                <div class="plan-legend">
+                  <div class="plan-row" data-plan-index="0"><div><i style="background:var(--primary)"></i>普通版</div><b>104 · 56%</b></div>
+                  <div class="plan-row" data-plan-index="1"><div><i style="background:#44a785"></i>企业版</div><b>68 · 37%</b></div>
+                  <div class="plan-row" data-plan-index="2"><div><i style="background:#e3a14d"></i>自定义版</div><b>14 · 7%</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-toolbar"><h3>最近成交订单</h3><button class="link-button" data-go="orders">查看全部订单</button></div>
+            <table><thead><tr><th>企业客户</th><th>套餐</th><th>购买来源</th><th>成交金额</th><th>成交时间</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr data-owner="王雪"><td><div class="company-cell"><div class="company-logo">杭</div><strong>杭州知行科技有限公司</strong></div></td><td>企业版</td><td><span class="tag tag-blue">线下销售</span></td><td><strong>¥ 29,800</strong></td><td>06-11 10:32</td><td><span class="tag tag-green">已生效</span></td></tr>
+                <tr data-owner="王雪"><td><div class="company-cell"><div class="company-logo">深</div><strong>深圳云迹数字有限公司</strong></div></td><td>自定义版</td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 68,000</strong></td><td>06-10 16:20</td><td><span class="tag tag-green">已生效</span></td></tr>
+                <tr data-owner="华东云创"><td><div class="company-cell"><div class="company-logo">南</div><strong>南京盛景信息有限公司</strong></div></td><td>普通版</td><td><span class="tag tag-orange">代理推广</span></td><td><strong>¥ 9,800</strong></td><td>06-10 11:05</td><td><span class="tag tag-green">已生效</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="customers">
+          <div class="page-head"><div><h1>客户管理</h1><p>统一查看已购买且处于有效套餐内的企业客户。</p></div><button class="btn" onclick="showToast('客户清单已导出')">导出客户</button></div>
+          <div class="card table-card" style="margin-top:0">
+            <div class="table-toolbar">
+              <h3>企业客户 <span style="color:var(--text-3);font-weight:400">共 186 家</span></h3>
+              <div class="filters"><input class="input" id="customerSearch" placeholder="搜索企业名称"><select class="select" id="planFilter"><option value="">全部套餐</option><option>普通版</option><option>企业版</option><option>自定义版</option></select><select class="select" id="channelFilter"><option value="">全部来源</option><option>线下销售</option><option>销售回填</option><option>代理推广</option></select></div>
+            </div>
+            <table id="customerTable"><thead><tr><th>企业客户</th><th>当前套餐</th><th>服务状态</th><th>有效期至</th><th>插件数</th><th>成交来源</th><th>来源主体</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr data-plan="企业版" data-channel="线下销售" data-owner="王雪"><td><div class="company-cell"><div class="company-logo">杭</div><strong>杭州知行科技有限公司</strong></div></td><td><span class="tag tag-purple">企业版</span></td><td><span class="tag tag-green">服务正常</span></td><td>2027-06-10</td><td><strong>3 个</strong></td><td><span class="tag tag-blue">线下销售</span></td><td>王雪</td><td><button class="link-button detail-btn" data-company="杭州知行科技有限公司" data-plan="企业版" data-expire="2027-06-10" data-channel="线下销售" data-owner="王雪" data-quota="3 个插件 / 3 个被保护对象">查看详情</button></td></tr>
+                <tr data-plan="自定义版" data-channel="销售回填" data-owner="王雪"><td><div class="company-cell"><div class="company-logo">深</div><strong>深圳云迹数字有限公司</strong></div></td><td><span class="tag tag-orange">自定义版</span></td><td><span class="tag tag-green">服务正常</span></td><td>2027-06-09</td><td><strong>8 个</strong></td><td><span class="tag tag-purple">销售回填</span></td><td>王雪</td><td><button class="link-button detail-btn" data-company="深圳云迹数字有限公司" data-plan="自定义版" data-expire="2027-06-09" data-channel="销售回填" data-owner="王雪" data-quota="8 个插件 / 8 个被保护对象">查看详情</button></td></tr>
+                <tr data-plan="普通版" data-channel="代理推广" data-owner="华东云创"><td><div class="company-cell"><div class="company-logo">南</div><strong>南京盛景信息有限公司</strong></div></td><td><span class="tag tag-blue">普通版</span></td><td><span class="tag tag-green">服务正常</span></td><td>2027-06-09</td><td><strong>1 个</strong></td><td><span class="tag tag-orange">代理推广</span></td><td>华东云创</td><td><button class="link-button detail-btn" data-company="南京盛景信息有限公司" data-plan="普通版" data-expire="2027-06-09" data-channel="代理推广" data-owner="华东云创" data-quota="1 个插件 / 1 个被保护对象">查看详情</button></td></tr>
+                <tr data-plan="企业版" data-channel="销售回填" data-owner="王雪"><td><div class="company-cell"><div class="company-logo">苏</div><strong>苏州启辰智能有限公司</strong></div></td><td><span class="tag tag-purple">企业版</span></td><td><span class="tag tag-green">服务正常</span></td><td>2027-05-28</td><td><strong>3 个</strong></td><td><span class="tag tag-purple">销售回填</span></td><td>王雪</td><td><button class="link-button detail-btn" data-company="苏州启辰智能有限公司" data-plan="企业版" data-expire="2027-05-28" data-channel="销售回填" data-owner="王雪" data-quota="3 个插件 / 3 个被保护对象">查看详情</button></td></tr>
+                <tr data-plan="普通版" data-channel="销售回填" data-owner="李明"><td><div class="company-cell"><div class="company-logo">成</div><strong>成都新界文化有限公司</strong></div></td><td><span class="tag tag-blue">普通版</span></td><td><span class="tag tag-green">服务正常</span></td><td>2027-05-20</td><td><strong>1 个</strong></td><td><span class="tag tag-purple">销售回填</span></td><td>李明</td><td><button class="link-button detail-btn" data-company="成都新界文化有限公司" data-plan="普通版" data-expire="2027-05-20" data-channel="销售回填" data-owner="李明" data-quota="1 个插件 / 1 个被保护对象">查看详情</button></td></tr>
+              </tbody>
+            </table>
+            <div class="pagination"><span>显示 1-5，共 186 条</span><div class="page-buttons"><button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>›</button></div></div>
+          </div>
+        </section>
+
+        <section class="page" id="orders">
+          <div class="page-head"><div><h1>订单管理</h1><p>前期以线下销售成交后回填为主，财务审核后订单生效。</p></div><button class="btn btn-primary" id="createPurchaseBtn">+ 回填成交订单</button></div>
+          <div class="card table-card">
+            <div class="table-toolbar"><h3>客户当前订单</h3><div class="filters"><input class="input" placeholder="搜索订单号或企业"><select class="select"><option>全部状态</option><option>待审核</option><option>已生效</option></select><select class="select"><option>全部来源</option><option>线下销售</option><option>销售回填</option><option>代理推广</option></select></div></div>
+            <table><thead><tr><th>订单编号</th><th>企业客户</th><th>套餐</th><th>插件数量</th><th>成交来源</th><th>手动成交价</th><th>回填人</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr data-owner="王雪"><td><strong>SO202606110018</strong></td><td>杭州知行科技有限公司</td><td>企业版</td><td><strong>3 个插件</strong></td><td><span class="tag tag-blue">线下销售</span></td><td><strong>¥ 29,800</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606110018" data-company="杭州知行科技有限公司" data-plan="企业版" data-plugins="3 个插件" data-source="线下销售" data-price="¥ 29,800" data-owner="王雪" data-status="已生效" data-proof="HT-20260611-001" data-expire="2027-06-10">详情</button></td></tr>
+                <tr data-owner="王雪"><td><strong>SO202606110017</strong></td><td>上海映界传媒有限公司</td><td>企业版</td><td><strong>3 个插件</strong></td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 29,800</strong></td><td>王雪</td><td><span class="tag tag-orange">待审核</span></td><td><button class="link-button approve-order" data-order="SO202606110017" data-company="上海映界传媒有限公司" data-plan="企业版" data-plugins="3 个插件" data-source="销售回填" data-price="¥ 29,800" data-owner="王雪" data-status="待审核" data-proof="HT-20260611-002" data-expire="2027-06-11">审核</button></td></tr>
+                <tr data-owner="王雪"><td><strong>SO202606100016</strong></td><td>深圳云迹数字有限公司</td><td>自定义版</td><td><strong>8 个插件</strong></td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 68,000</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100016" data-company="深圳云迹数字有限公司" data-plan="自定义版" data-plugins="8 个插件" data-source="销售回填" data-price="¥ 68,000" data-owner="王雪" data-status="已生效" data-proof="HK-20260610-016" data-expire="2027-06-09">详情</button></td></tr>
+                <tr data-owner="华东云创"><td><strong>SO202606100015</strong></td><td>南京盛景信息有限公司</td><td>普通版</td><td><strong>1 个插件</strong></td><td><span class="tag tag-orange">代理推广</span></td><td><strong>¥ 9,800</strong></td><td>华东云创</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100015" data-company="南京盛景信息有限公司" data-plan="普通版" data-plugins="1 个插件" data-source="代理推广" data-price="¥ 9,800" data-owner="华东云创" data-status="已生效" data-proof="AG-20260610-015" data-expire="2027-06-09">详情</button></td></tr>
+              </tbody>
+            </table>
+            <div class="pagination"><span>显示 1-4，共 42 条</span><div class="page-buttons"><button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>›</button></div></div>
+          </div>
+        </section>
+
+        <section class="page" id="pricing">
+          <div class="page-head"><div><h1>套餐定价</h1><p>一个系统或一台服务器对应一个插件，套餐模板主要用于确定默认插件数量。</p></div><button class="btn admin-action" onclick="showToast('价格配置接口已预留')">接口配置</button></div>
+          <div class="logic-grid">
+            <div class="logic-card"><b>计费对象</b><span>客户当前订单，而不是每次操作单独生成新订单。</span></div>
+            <div class="logic-card"><b>插件模型</b><span>一个被保护系统或服务器需要配置一个插件。</span></div>
+            <div class="logic-card"><b>能力策略</b><span>文件保护、水印、防下载、访问日志等核心能力保持一致。</span></div>
+          </div>
+          <div class="plans-grid">
+            <div class="card plan-card"><div class="card-head"><h3>普通版</h3><span class="tag tag-green">在售</span></div><div class="plan-price">¥ 9,800 <small>/ 年</small></div><div class="plan-desc">适合保护单个系统或单台服务器的客户。</div><div class="quota-box"><div class="quota-item"><span>默认插件数</span><strong>1 个</strong></div><div class="quota-item"><span>被保护对象</span><strong>1 个</strong></div></div><div class="benefits"><span>网页与门户数据访问保护</span><span>下载数据不可读保护</span><span>自动化爬虫获取防护</span><span>复制、下载与打印管控</span><span>关键访问行为审计留痕</span><span>标准技术支持服务</span></div><button class="btn btn-soft admin-action edit-plan" data-plan="普通版" data-price="9800" data-plugins="1">编辑套餐</button></div>
+            <div class="card plan-card featured"><div class="card-head"><h3>企业版</h3><span class="tag tag-purple">推荐套餐</span></div><div class="plan-price">¥ 29,800 <small>/ 年</small></div><div class="plan-desc">适合同时保护多个系统或多台服务器。</div><div class="quota-box"><div class="quota-item"><span>默认插件数</span><strong>3 个</strong></div><div class="quota-item"><span>被保护对象</span><strong>3 个</strong></div></div><div class="benefits"><span>网页与门户数据访问保护</span><span>下载数据不可读保护</span><span>自动化爬虫获取防护</span><span>复制、下载与打印管控</span><span>关键访问行为审计留痕</span><span>标准技术支持服务</span></div><button class="btn btn-primary admin-action edit-plan" data-plan="企业版" data-price="29800" data-plugins="3">编辑套餐</button></div>
+            <div class="card plan-card"><div class="card-head"><h3>自定义版</h3><span class="tag tag-orange">手动报价</span></div><div class="plan-price">手动 <small>/ 年</small></div><div class="plan-desc">适合保护对象数量不固定、需要线下议价的客户。</div><div class="quota-box"><div class="quota-item"><span>插件数量</span><strong>手动</strong></div><div class="quota-item"><span>成交价格</span><strong>手动</strong></div></div><div class="benefits"><span>网页与门户数据访问保护</span><span>下载数据不可读保护</span><span>自动化爬虫获取防护</span><span>复制、下载与打印管控</span><span>关键访问行为审计留痕</span><span>专属技术支持服务</span></div><button class="btn btn-soft admin-action edit-plan" data-plan="自定义版" data-price="手动输入" data-plugins="手动">编辑套餐</button></div>
+          </div>
+        </section>
+
+        <section class="page" id="accounts">
+          <div class="page-head"><div><h1>账号权限</h1><p>管理内部管理员、财务和销售账号；销售负责回填订单，财务负责订单审核。</p></div><button class="btn btn-primary" id="createAccountBtn">+ 新增内部账号</button></div>
+          <div class="card table-card" style="margin-top:0">
+            <div class="table-toolbar"><h3>内部账号</h3><div class="filters"><input class="input" placeholder="搜索姓名或邮箱"><select class="select"><option>全部角色</option><option>管理员</option><option>财务</option><option>销售</option></select></div></div>
+            <table><thead><tr><th>成员</th><th>角色</th><th>数据范围</th><th>最近登录</th><th>账号状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="company-cell"><div class="company-logo">陈</div><strong>陈管理员</strong></div></td><td><span class="tag tag-purple">管理员</span></td><td>全部经营数据</td><td>刚刚</td><td><span class="tag tag-green">正常</span></td><td><button class="link-button" onclick="showToast('当前账号不可停用')">管理</button></td></tr>
+                <tr><td><div class="company-cell"><div class="company-logo">周</div><strong>周财务</strong></div></td><td><span class="tag tag-orange">财务</span></td><td>订单审核与成交数据</td><td>今天 10:06</td><td><span class="tag tag-green">正常</span></td><td><button class="link-button" onclick="showToast('财务权限编辑已打开')">管理</button></td></tr>
+                <tr><td><div class="company-cell"><div class="company-logo">王</div><strong>王雪</strong></div></td><td><span class="tag tag-blue">销售</span></td><td>本人客户与回填订单</td><td>今天 09:18</td><td><span class="tag tag-green">正常</span></td><td><button class="link-button" onclick="showToast('成员权限编辑已打开')">管理</button></td></tr>
+                <tr><td><div class="company-cell"><div class="company-logo">李</div><strong>李明</strong></div></td><td><span class="tag tag-blue">销售</span></td><td>本人客户与回填订单</td><td>06-08 14:05</td><td><span class="tag tag-gray">已停用</span></td><td><button class="link-button" onclick="showToast('该账号已恢复使用')">恢复</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="logs">
+          <div class="page-head"><div><h1>操作日志</h1><p>追踪订单、价格和内部权限的关键管理动作。</p></div><button class="btn" onclick="showToast('日志已导出')">导出日志</button></div>
+          <div class="card table-card" style="margin-top:0">
+            <div class="table-toolbar"><h3>关键操作记录</h3><div class="filters"><input class="input" placeholder="搜索操作人或对象"><select class="select"><option>全部操作</option><option>订单操作</option><option>价格修改</option><option>权限调整</option></select></div></div>
+            <table><thead><tr><th>操作时间</th><th>操作人</th><th>角色</th><th>操作类型</th><th>操作对象</th><th>结果</th></tr></thead>
+              <tbody id="logBody">
+                <tr><td>2026-06-11 10:35:22</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>审核订单并生效</td><td>SO202606110018</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-11 09:46:08</td><td>王雪</td><td><span class="tag tag-blue">销售</span></td><td>回填成交订单</td><td>上海映界传媒有限公司</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-10 16:20:41</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>审核订单并生效</td><td>SO202606100016</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-09 14:12:30</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>修改套餐额度</td><td>企业版 2 系统 → 3 系统</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-08 11:06:14</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>停用内部账号</td><td>李明</td><td><span class="tag tag-green">成功</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="agents">
+          <div class="page-head"><div><h1>代理管理 <span class="tag tag-gray" style="vertical-align:middle">规划预留</span></h1><p>未来统一管理代理商主体、代理客户、推广业绩与结算数据。</p></div><button class="btn" onclick="showToast('代理商创建能力将在后续版本开放')">+ 新增代理商</button></div>
+          <div class="notice">此页面仅用于确认未来信息架构，当前未启用代理登录、采购价、佣金计算或结算功能。代理商未来使用独立平台，并按组织隔离客户与订单数据。</div>
+          <div class="metrics">
+            <div class="card metric"><div class="metric-top"><span>代理商数量</span><span class="metric-icon">代</span></div><div class="metric-value">12</div><div class="metric-note">示例规划数据</div></div>
+            <div class="card metric"><div class="metric-top"><span>代理客户数</span><span class="metric-icon">客</span></div><div class="metric-value">38</div><div class="metric-note">最终企业客户完整可见</div></div>
+            <div class="card metric"><div class="metric-top"><span>代理成交额</span><span class="metric-icon">¥</span></div><div class="metric-value">¥ 286,400</div><div class="metric-note">采购分销与佣金分销合计</div></div>
+            <div class="card metric"><div class="metric-top"><span>待结算</span><span class="metric-icon">结</span></div><div class="metric-value">¥ 32,600</div><div class="metric-note">结算能力后续实现</div></div>
+          </div>
+          <div class="card table-card">
+            <div class="table-toolbar"><h3>代理商档案示例</h3><div class="filters"><select class="select"><option>全部合作模式</option><option>采购分销</option><option>佣金分销</option></select><select class="select"><option>全部状态</option><option>合作中</option><option>已停用</option></select></div></div>
+            <table><thead><tr><th>代理商</th><th>合作模式</th><th>代理客户</th><th>成交金额</th><th>待结算</th><th>账号数量</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td><div class="company-cell"><div class="company-logo">华</div><strong>华东云创科技有限公司</strong></div></td><td><span class="tag tag-purple">佣金分销</span></td><td>16 家</td><td><strong>¥ 128,600</strong></td><td>¥ 12,860</td><td>3</td><td><span class="tag tag-green">合作中</span></td><td><button class="link-button" onclick="showToast('代理详情能力为后续规划')">查看详情</button></td></tr>
+                <tr><td><div class="company-cell"><div class="company-logo">南</div><strong>南方智联信息有限公司</strong></div></td><td><span class="tag tag-orange">采购分销</span></td><td>12 家</td><td><strong>¥ 96,000</strong></td><td>¥ 0</td><td>2</td><td><span class="tag tag-green">合作中</span></td><td><button class="link-button" onclick="showToast('代理详情能力为后续规划')">查看详情</button></td></tr>
+                <tr><td><div class="company-cell"><div class="company-logo">西</div><strong>西部数科服务有限公司</strong></div></td><td><span class="tag tag-purple">佣金分销</span></td><td>10 家</td><td><strong>¥ 61,800</strong></td><td>¥ 6,180</td><td>2</td><td><span class="tag tag-green">合作中</span></td><td><button class="link-button" onclick="showToast('代理详情能力为后续规划')">查看详情</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modalTitle">详情</h3><button class="modal-close" id="modalClose">×</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"><button class="btn" id="modalCancel">取消</button><button class="btn btn-primary" id="modalConfirm">确认</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast">操作成功</div>
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <script>
+    const pageNames = { dashboard: "数据总览", customers: "客户管理", orders: "订单管理", pricing: "套餐定价", accounts: "账号权限", logs: "操作日志", agents: "代理管理" };
+    const roleProfiles = {
+      admin: { user: "陈管理员", title: "超级管理员", short: "管", side: "平台管理员" },
+      finance: { user: "周财务", title: "财务", short: "财", side: "财务审核" },
+      sales: { user: "王雪", title: "销售", short: "销", side: "销售人员" }
+    };
+    const rolePages = {
+      admin: ["dashboard", "customers", "orders", "pricing", "accounts", "logs", "agents"],
+      finance: ["dashboard", "orders", "logs"],
+      sales: ["dashboard", "customers", "orders"]
+    };
+    let currentRole = "admin";
+    const modal = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalFoot = document.getElementById("modalFoot");
+    let confirmAction = null;
+
+    function navigate(page) {
+      if (!document.getElementById(page)) return;
+      if (!rolePages[currentRole].includes(page)) page = "dashboard";
+      document.querySelectorAll(".page").forEach(item => item.classList.toggle("active", item.id === page));
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.page === page));
+      document.getElementById("pageCrumb").textContent = pageNames[page];
+      location.hash = page;
+    }
+    document.querySelectorAll("[data-page]").forEach(item => item.addEventListener("click", () => navigate(item.dataset.page)));
+    document.querySelectorAll("[data-go]").forEach(item => item.addEventListener("click", () => navigate(item.dataset.go)));
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function openModal(title, body, actionLabel = "确认", action = null, hideAction = false) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = body;
+      document.getElementById("modalConfirm").textContent = actionLabel;
+      document.getElementById("modalConfirm").style.display = hideAction ? "none" : "inline-flex";
+      document.getElementById("modalCancel").textContent = hideAction ? actionLabel : "取消";
+      confirmAction = action;
+      modal.classList.add("open");
+    }
+    function closeModal() { modal.classList.remove("open"); confirmAction = null; }
+    document.getElementById("modalClose").onclick = closeModal;
+    document.getElementById("modalCancel").onclick = closeModal;
+    document.getElementById("modalConfirm").onclick = () => { if (confirmAction) confirmAction(); closeModal(); };
+    modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
+
+    const periodValues = {
+      "今日": { metrics: ["¥ 28,600", "12", "5", "2"], title: "今日分时成交金额", labels: ["08时", "10时", "12时", "14时", "16时", "18时"], current: [32, 45, 38, 72, 54, 63], previous: [25, 34, 42, 51, 46, 58], revenue: ["¥ 28,600", "¥ 23,900"] },
+      "本月": { metrics: ["¥ 428,600", "286", "42", "6"], title: "本月分段成交金额", labels: ["1-5日", "6-10日", "11-15日", "16-20日", "21-25日", "26-30日"], current: [55, 72, 62, 84, 76, 91], previous: [40, 52, 46, 60, 63, 50], revenue: ["¥ 428,600", "¥ 361,400"] },
+      "本年": { metrics: ["¥ 3,846,200", "1,084", "328", "6"], title: "本年每月成交金额", labels: ["1月", "3月", "5月", "7月", "9月", "11月"], current: [42, 58, 71, 65, 83, 92], previous: [36, 48, 62, 59, 70, 78], revenue: ["¥ 3,846,200", "¥ 3,214,800"] }
+    };
+    const datePanel = document.getElementById("datePanel");
+    const customStart = document.getElementById("customStart");
+    const customEnd = document.getElementById("customEnd");
+    const granularityNote = document.getElementById("dateGranularityNote");
+    let lastAppliedPeriod = "本月";
+
+    function setActivePeriod(period) {
+      document.querySelectorAll(".period-tab").forEach(item => item.classList.toggle("active", item.dataset.period === period));
+    }
+    function applyPeriodData(data) {
+      document.getElementById("revenueMetric").textContent = data.metrics[0];
+      document.getElementById("companyMetric").textContent = data.metrics[1];
+      document.getElementById("orderMetric").textContent = data.metrics[2];
+      document.getElementById("pendingMetric").textContent = data.metrics[3];
+      document.getElementById("periodLabel").textContent = data.title;
+      document.getElementById("currentRevenue").textContent = data.revenue[0];
+      document.getElementById("previousRevenue").textContent = data.revenue[1];
+      renderTrend(data.labels, data.current, data.previous);
+    }
+    function renderTrend(labels, current, previous) {
+      document.getElementById("barChart").innerHTML = labels.map((label, index) => `
+        <div class="bar-group">
+          <div class="bar secondary" style="height:${previous[index]}%" title="上一周期 ${previous[index]}%"></div>
+          <div class="bar" style="height:${current[index]}%" title="当前周期 ${current[index]}%"></div>
+          <label>${label}</label>
+        </div>`).join("");
+    }
+    function dateDiffDays(start, end) {
+      return Math.floor((end - start) / 86400000) + 1;
+    }
+    function getGranularity(days) {
+      if (days <= 14) return { key: "day", text: "按天" };
+      if (days <= 90) return { key: "week", text: "按周" };
+      return { key: "month", text: "按月" };
+    }
+    function formatShortDate(date) {
+      return `${date.getMonth() + 1}/${date.getDate()}`;
+    }
+    function makeCustomLabels(start, end, granularity) {
+      const labels = [];
+      if (granularity === "day") {
+        const days = dateDiffDays(start, end);
+        const step = Math.max(1, Math.ceil(days / 7));
+        for (let date = new Date(start), index = 0; date <= end; date.setDate(date.getDate() + 1), index++) {
+          if (index % step === 0 || date.getTime() === end.getTime()) labels.push(formatShortDate(date));
+        }
+      } else if (granularity === "week") {
+        const weeks = [];
+        for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 7)) {
+          const weekEnd = new Date(Math.min(date.getTime() + 6 * 86400000, end.getTime()));
+          weeks.push(`${formatShortDate(date)}-${formatShortDate(weekEnd)}`);
+        }
+        const step = Math.max(1, Math.ceil(weeks.length / 8));
+        weeks.forEach((label, index) => { if (index % step === 0 || index === weeks.length - 1) labels.push(label); });
+      } else {
+        const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+        const months = [];
+        while (cursor <= end) {
+          months.push(`${cursor.getFullYear()}/${cursor.getMonth() + 1}月`);
+          cursor.setMonth(cursor.getMonth() + 1);
+        }
+        const step = Math.max(1, Math.ceil(months.length / 7));
+        months.forEach((label, index) => { if (index % step === 0 || index === months.length - 1) labels.push(label); });
+      }
+      return labels.slice(0, 8);
+    }
+    function updateDateNote() {
+      const start = new Date(customStart.value + "T00:00:00");
+      const end = new Date(customEnd.value + "T00:00:00");
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+      if (start > end) {
+        granularityNote.textContent = "结束日期不能早于开始日期。";
+        granularityNote.style.color = "var(--red)";
+        return;
+      }
+      const days = dateDiffDays(start, end);
+      const granularity = getGranularity(days);
+      granularityNote.textContent = `当前跨度 ${days} 天，趋势图将${granularity.text}展示。`;
+      granularityNote.style.color = "";
+    }
+    document.querySelectorAll(".period-tab").forEach(button => button.addEventListener("click", event => {
+      event.stopPropagation();
+      const period = button.dataset.period;
+      if (period === "自定义") {
+        setActivePeriod(period);
+        datePanel.classList.toggle("open");
+        updateDateNote();
+        return;
+      }
+      datePanel.classList.remove("open");
+      setActivePeriod(period);
+      applyPeriodData(periodValues[period]);
+      lastAppliedPeriod = period;
+      showToast("已切换至" + period + "数据");
+    }));
+    customStart.addEventListener("change", updateDateNote);
+    customEnd.addEventListener("change", updateDateNote);
+    document.getElementById("dateCancel").addEventListener("click", event => {
+      event.stopPropagation();
+      datePanel.classList.remove("open");
+      setActivePeriod(lastAppliedPeriod);
+    });
+    document.getElementById("dateApply").addEventListener("click", event => {
+      event.stopPropagation();
+      const start = new Date(customStart.value + "T00:00:00");
+      const end = new Date(customEnd.value + "T00:00:00");
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+        showToast("请选择有效的开始和结束日期");
+        return;
+      }
+      const days = dateDiffDays(start, end);
+      if (days > 1095) {
+        showToast("单次统计时间范围不能超过 3 年");
+        return;
+      }
+      const granularity = getGranularity(days);
+      const labels = makeCustomLabels(start, end, granularity.key);
+      const seed = days % 17;
+      const current = labels.map((_, index) => 42 + ((index * 13 + seed * 3) % 50));
+      const previous = labels.map((_, index) => 32 + ((index * 9 + seed * 2) % 42));
+      const amount = days * 10280;
+      const previousAmount = Math.round(amount * .84);
+      applyPeriodData({
+        metrics: [`¥ ${amount.toLocaleString("zh-CN")}`, String(Math.min(186, 80 + Math.round(days * .9))), String(Math.max(1, Math.round(days * .72))), String(Math.max(1, Math.round(days / 18)))],
+        title: `${customStart.value} 至 ${customEnd.value} · ${granularity.text}成交金额`,
+        labels,
+        current,
+        previous,
+        revenue: [`¥ ${amount.toLocaleString("zh-CN")}`, `¥ ${previousAmount.toLocaleString("zh-CN")}`]
+      });
+      datePanel.classList.remove("open");
+      lastAppliedPeriod = "自定义";
+      showToast(`已应用自定义时间，趋势按${granularity.text.slice(1)}展示`);
+    });
+    document.addEventListener("click", event => {
+      if (!document.getElementById("periodFilter").contains(event.target) && datePanel.classList.contains("open")) {
+        datePanel.classList.remove("open");
+        setActivePeriod(lastAppliedPeriod);
+      }
+    });
+
+    const planData = [
+      { name: "普通版", count: 104, percent: 56, color: "var(--primary)" },
+      { name: "企业版", count: 68, percent: 37, color: "#44a785" },
+      { name: "自定义版", count: 14, percent: 7, color: "#e3a14d" }
+    ];
+    const planDonut = document.getElementById("planDonut");
+    const chartTooltip = document.getElementById("chartTooltip");
+    function highlightPlan(index, event) {
+      const plan = planData[index];
+      document.getElementById("donutValue").textContent = plan.count;
+      document.getElementById("donutCaption").textContent = `${plan.name} · ${plan.percent}%`;
+      document.querySelectorAll(".plan-row").forEach((row, rowIndex) => row.classList.toggle("active", rowIndex === index));
+      chartTooltip.innerHTML = `<strong>${plan.name}</strong>${plan.count} 家企业 · 占比 ${plan.percent}%`;
+      chartTooltip.style.left = `${Math.min(event.clientX + 12, window.innerWidth - 135)}px`;
+      chartTooltip.style.top = `${Math.min(event.clientY + 12, window.innerHeight - 65)}px`;
+      chartTooltip.classList.add("show");
+    }
+    function resetPlanHighlight() {
+      document.getElementById("donutValue").textContent = "186";
+      document.getElementById("donutCaption").textContent = "企业总数";
+      document.querySelectorAll(".plan-row").forEach(row => row.classList.remove("active"));
+      chartTooltip.classList.remove("show");
+    }
+    planDonut.addEventListener("mousemove", event => {
+      const rect = planDonut.getBoundingClientRect();
+      const x = event.clientX - (rect.left + rect.width / 2);
+      const y = event.clientY - (rect.top + rect.height / 2);
+      if (Math.sqrt(x * x + y * y) < rect.width * .3) {
+        resetPlanHighlight();
+        return;
+      }
+      let angle = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
+      const percent = angle / 3.6;
+      const index = percent < 46 ? 0 : percent < 78 ? 1 : 2;
+      highlightPlan(index, event);
+    });
+    planDonut.addEventListener("mouseleave", resetPlanHighlight);
+    document.querySelectorAll(".plan-row").forEach(row => {
+      row.addEventListener("mouseenter", event => highlightPlan(Number(row.dataset.planIndex), event));
+      row.addEventListener("mousemove", event => {
+        chartTooltip.style.left = `${Math.min(event.clientX + 12, window.innerWidth - 135)}px`;
+        chartTooltip.style.top = `${Math.min(event.clientY + 12, window.innerHeight - 65)}px`;
+      });
+      row.addEventListener("mouseleave", resetPlanHighlight);
+    });
+
+    function filterCustomers() {
+      const query = document.getElementById("customerSearch").value.toLowerCase();
+      const plan = document.getElementById("planFilter").value;
+      const channel = document.getElementById("channelFilter").value;
+      document.querySelectorAll("#customerTable tbody tr").forEach(row => {
+        const matchQuery = row.textContent.toLowerCase().includes(query);
+        const matchPlan = !plan || row.dataset.plan === plan;
+        const matchChannel = !channel || row.dataset.channel === channel;
+        const matchOwner = currentRole !== "sales" || row.dataset.owner === "王雪";
+        row.style.display = matchQuery && matchPlan && matchChannel && matchOwner ? "" : "none";
+      });
+    }
+    ["customerSearch", "planFilter", "channelFilter"].forEach(id => document.getElementById(id).addEventListener(id === "customerSearch" ? "input" : "change", filterCustomers));
+
+    function applyOrderVisibility() {
+      document.querySelectorAll("#orders tbody tr").forEach(row => {
+        row.style.display = currentRole === "sales" && row.dataset.owner !== "王雪" ? "none" : "";
+      });
+      document.querySelectorAll("#orders .approve-order").forEach(button => {
+        button.textContent = currentRole === "finance" ? "审核" : "详情";
+      });
+      const createButton = document.getElementById("createPurchaseBtn");
+      if (createButton) createButton.style.display = currentRole === "finance" ? "none" : "inline-flex";
+    }
+
+    function applyDashboardScope() {
+      document.querySelectorAll("#dashboard .table-card tbody tr").forEach(row => {
+        row.style.display = currentRole === "sales" && row.dataset.owner !== "王雪" ? "none" : "";
+      });
+      const ownSales = currentRole === "sales";
+      document.getElementById("revenueMetric").textContent = ownSales ? "¥ 127,600" : "¥ 428,600";
+      document.getElementById("companyMetric").textContent = ownSales ? "14" : "286";
+      document.getElementById("orderMetric").textContent = ownSales ? "9" : "42";
+      document.getElementById("pendingMetric").textContent = ownSales ? "2" : "6";
+      document.getElementById("pendingMetricNote").textContent = ownSales ? "本人回填订单，待财务审核" : "销售已回填，待财务审核";
+      document.getElementById("periodLabel").textContent = ownSales ? "本月本人成交金额" : "本月每日成交金额";
+      document.getElementById("currentRevenue").textContent = ownSales ? "¥ 127,600" : "¥ 428,600";
+      document.getElementById("previousRevenue").textContent = ownSales ? "¥ 96,800" : "¥ 361,400";
+      document.getElementById("donutValue").textContent = ownSales ? "3" : "186";
+      document.getElementById("donutCaption").textContent = ownSales ? "本人客户数" : "企业总数";
+      const planRows = document.querySelectorAll(".plan-row b");
+      const planTexts = ownSales ? ["1 · 33%", "1 · 33%", "1 · 34%"] : ["104 · 56%", "68 · 37%", "14 · 7%"];
+      planRows.forEach((item, index) => { item.textContent = planTexts[index]; });
+    }
+
+    function applyRolePermissions() {
+      const allowed = rolePages[currentRole];
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.style.display = allowed.includes(item.dataset.page) ? "" : "none";
+      });
+      document.querySelectorAll(".admin-action").forEach(item => item.style.display = currentRole === "admin" ? "inline-flex" : "none");
+      filterCustomers();
+      applyOrderVisibility();
+      applyDashboardScope();
+      const activePage = document.querySelector(".page.active").id;
+      if (!allowed.includes(activePage)) navigate("dashboard");
+    }
+
+    document.querySelectorAll(".detail-btn").forEach(button => button.addEventListener("click", () => {
+      openModal("企业客户详情", `<div class="detail-list">
+        <div class="detail-row"><span>企业名称</span><strong>${button.dataset.company}</strong></div>
+        <div class="detail-row"><span>当前套餐</span><strong>${button.dataset.plan}</strong></div>
+        <div class="detail-row"><span>服务状态</span><strong style="color:var(--green)">服务正常</strong></div>
+        <div class="detail-row"><span>有效期至</span><strong>${button.dataset.expire}</strong></div>
+        <div class="detail-row"><span>插件数量</span><strong>${button.dataset.quota}</strong></div>
+        <div class="detail-row"><span>成交来源</span><strong>${button.dataset.channel}</strong></div>
+        <div class="detail-row"><span>来源主体</span><strong>${button.dataset.owner}</strong></div>
+        <div class="detail-row"><span>订单规则</span><strong>一个客户仅保留一笔当前订单</strong></div>
+      </div>`, "关闭", null, true);
+    }));
+
+    document.getElementById("createPurchaseBtn").addEventListener("click", () => {
+      openModal("回填成交订单", `<div class="form-grid">
+        <div class="field full"><label>企业名称</label><input class="input" id="purchaseCompany" placeholder="请输入客户企业全称"></div>
+        <div class="field"><label>选择套餐</label><select class="select"><option>普通版 · ¥9,800/年</option><option>企业版 · ¥29,800/年</option><option>自定义版 · 定制报价</option></select></div>
+        <div class="field"><label>成交来源</label><select class="select"><option>线下销售</option><option>代理推广</option></select></div>
+        <div class="field"><label>购买插件数</label><input class="input" value="3"></div>
+        <div class="field"><label>手动成交价</label><input class="input" value="29800"></div>
+        <div class="field"><label>回款状态</label><select class="select"><option>已回款</option><option>待回款</option></select></div>
+        <div class="field"><label>凭证编号</label><input class="input" placeholder="合同号 / 回款流水号"></div>
+        <div class="field full"><label>回填说明</label><input class="input" value="销售回填后进入待审核，财务确认后订单生效并开通套餐"></div>
+      </div>`, "提交待审核", () => {
+        showToast("成交订单已提交待审核");
+        addLog("王雪", "销售", "回填成交订单", document.getElementById("purchaseCompany")?.value || "新企业客户");
+      });
+    });
+
+    document.querySelectorAll(".purchase-link").forEach(button => button.addEventListener("click", () => {
+      showToast(`${button.dataset.company} 的回填订单已打开`);
+    }));
+
+    function orderDetailMarkup(data, statusLabel = data.status) {
+      return `<div class="detail-section">
+        <h4>订单信息</h4>
+        <div class="detail-list">
+          <div class="detail-row"><span>订单编号</span><strong>${data.order}</strong></div>
+          <div class="detail-row"><span>订单状态</span><strong>${statusLabel}</strong></div>
+          <div class="detail-row"><span>成交来源</span><strong>${data.source}</strong></div>
+          <div class="detail-row"><span>回填人</span><strong>${data.owner}</strong></div>
+          <div class="detail-row"><span>凭证编号</span><strong>${data.proof}</strong></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <h4>客户与套餐</h4>
+        <div class="detail-list">
+          <div class="detail-row"><span>企业客户</span><strong>${data.company}</strong></div>
+          <div class="detail-row"><span>套餐版本</span><strong>${data.plan}</strong></div>
+          <div class="detail-row"><span>购买插件数</span><strong>${data.plugins}</strong></div>
+          <div class="detail-row"><span>手动成交价</span><strong>${data.price}</strong></div>
+          <div class="detail-row"><span>服务有效期至</span><strong>${data.expire}</strong></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <h4>生效规则</h4>
+        <div class="detail-list">
+          <div class="detail-row"><span>订单规则</span><strong>一个客户仅保留一笔当前订单</strong></div>
+          <div class="detail-row"><span>插件开通</span><strong>审核通过后按插件数量开通</strong></div>
+        </div>
+      </div>`;
+    }
+
+    document.querySelectorAll(".order-detail").forEach(button => button.addEventListener("click", () => {
+      openModal("订单详情", orderDetailMarkup(button.dataset), "关闭", null, true);
+    }));
+
+    let currentAuditButton = null;
+    function approveCurrentOrder() {
+      if (!currentAuditButton) return;
+      const row = currentAuditButton.closest("tr");
+      row.children[7].innerHTML = '<span class="tag tag-green">已生效</span>';
+      currentAuditButton.className = "link-button order-detail";
+      currentAuditButton.textContent = "详情";
+      currentAuditButton.dataset.status = "已生效";
+      showToast(`${currentAuditButton.dataset.company} 的订单已审核生效`);
+      addLog("陈管理员", "管理员", "审核订单并生效", currentAuditButton.dataset.company);
+      currentAuditButton = null;
+    }
+
+    function rejectCurrentOrder() {
+      if (!currentAuditButton) return;
+      const row = currentAuditButton.closest("tr");
+      row.children[7].innerHTML = '<span class="tag tag-gray">已驳回</span>';
+      currentAuditButton.textContent = "详情";
+      currentAuditButton.className = "link-button order-detail";
+      currentAuditButton.dataset.status = "已驳回";
+      showToast(`${currentAuditButton.dataset.company} 的订单已驳回`);
+      addLog("陈管理员", "管理员", "驳回订单", currentAuditButton.dataset.company);
+      currentAuditButton = null;
+      closeModal();
+    }
+    window.rejectCurrentOrder = rejectCurrentOrder;
+
+    document.querySelectorAll(".approve-order").forEach(button => button.addEventListener("click", () => {
+      if (!button.classList.contains("approve-order")) {
+        openModal("订单详情", orderDetailMarkup(button.dataset), "关闭", null, true);
+        return;
+      }
+      if (currentRole !== "finance") {
+        openModal("订单详情", orderDetailMarkup(button.dataset), "关闭", null, true);
+        return;
+      }
+      currentAuditButton = button;
+      openModal("审核订单", `<p class="audit-note">请核对客户、套餐、插件数量、成交价和凭证信息。审核通过后，该客户当前订单将生效并按插件数量开通服务。</p>
+        ${orderDetailMarkup(button.dataset, "待审核")}
+        <div class="detail-section">
+          <h4>审核意见</h4>
+          <div class="form-grid">
+            <div class="field full"><label>审核备注</label><input class="input" value="信息核对无误，同意订单生效"></div>
+          </div>
+          <div class="inline-actions"><button class="btn btn-danger" onclick="rejectCurrentOrder()">驳回订单</button></div>
+        </div>`, "审核通过", approveCurrentOrder);
+    }));
+
+    document.querySelectorAll(".edit-plan").forEach(button => button.addEventListener("click", () => {
+      if (currentRole !== "admin") return showToast("仅管理员可以修改套餐价格");
+      if (button.dataset.plan === "自定义版") {
+        openModal("编辑自定义版", `<div class="form-grid">
+          <div class="field full"><label>套餐名称</label><input class="input" value="${button.dataset.plan}"></div>
+          <div class="field"><label>参考插件数</label><input class="input quote-input" id="quotePlugins" type="number" min="1" value="5"></div>
+          <div class="field"><label>参考单插件价</label><input class="input quote-input" id="quoteUnitPrice" type="number" min="0" value="9800"></div>
+          <div class="field"><label>线下服务级别</label><select class="select quote-input" id="quoteService"><option value="standard">标准技术支持</option><option value="dedicated">专属技术支持</option><option value="premium">专属交付 + 优先响应</option></select></div>
+          <div class="field"><label>套餐状态</label><select class="select"><option>在售</option><option>暂停销售</option></select></div>
+          <div class="quote-preview">
+            <div><span>线下报价参考</span><strong id="quoteAmount">¥ 0 / 年</strong><p id="quoteNote">根据插件数量和参考单插件价估算，订单成交价仍由销售手动回填。</p></div>
+            <div class="quote-lines">
+              <div><span>插件数量</span><b id="quotePluginLine">5 个</b></div>
+              <div><span>被保护对象</span><b id="quoteTargetLine">5 个</b></div>
+              <div><span>成交价</span><b>订单中手动输入</b></div>
+            </div>
+          </div>
+          <div class="field full"><label>套餐说明</label><input class="input" value="自定义版主要记录插件数量，实际成交价格由销售在线下订单中手动输入"></div>
+        </div>`, "保存配置", () => { showToast("自定义版报价配置已保存"); addLog("陈管理员", "管理员", "修改自定义版报价", "自定义版"); });
+        bindCustomQuoteCalculator();
+        return;
+      }
+      openModal("编辑" + button.dataset.plan, `<div class="form-grid">
+        <div class="field full"><label>套餐名称</label><input class="input" value="${button.dataset.plan}"></div>
+        <div class="field"><label>年度公开价格</label><input class="input" id="newPlanPrice" value="${button.dataset.price}"></div>
+        <div class="field"><label>默认插件数</label><input class="input" value="${button.dataset.plugins}"></div>
+        <div class="field"><label>被保护对象数</label><input class="input" value="${button.dataset.plugins}"></div>
+        <div class="field"><label>套餐状态</label><select class="select"><option>在售</option><option>暂停销售</option></select></div>
+        <div class="field full"><label>套餐说明</label><input class="input" value="一个系统或一台服务器对应一个插件，价格在销售回填订单时可手动输入"></div>
+      </div>`, "保存配置", () => { showToast("套餐配置已保存"); addLog("陈管理员", "管理员", "修改套餐配置", button.dataset.plan); });
+    }));
+
+    function bindCustomQuoteCalculator() {
+      const pluginsInput = document.getElementById("quotePlugins");
+      const unitPriceInput = document.getElementById("quoteUnitPrice");
+      const serviceInput = document.getElementById("quoteService");
+      const amount = document.getElementById("quoteAmount");
+      const note = document.getElementById("quoteNote");
+      const pluginLine = document.getElementById("quotePluginLine");
+      const targetLine = document.getElementById("quoteTargetLine");
+
+      function formatNumber(value) {
+        return Math.round(value).toLocaleString("zh-CN");
+      }
+
+      function updateQuote() {
+        const plugins = Math.max(Number(pluginsInput.value) || 1, 1);
+        const unitPrice = Math.max(Number(unitPriceInput.value) || 0, 0);
+        const serviceFees = { standard: 0, dedicated: 8000, premium: 20000 };
+        const volumeDiscount = plugins >= 10 ? .82 : plugins >= 5 ? .9 : 1;
+        const estimated = Math.round((plugins * unitPrice) * volumeDiscount + serviceFees[serviceInput.value]);
+        amount.textContent = `¥ ${formatNumber(estimated)} / 年`;
+        note.textContent = `已按 ${plugins} 个插件、参考单价 ¥${formatNumber(unitPrice)} 估算；线下成交价以销售回填订单中的手动输入为准。`;
+        pluginLine.textContent = `${plugins} 个`;
+        targetLine.textContent = `${plugins} 个`;
+      }
+
+      [pluginsInput, unitPriceInput, serviceInput].forEach(input => input.addEventListener("input", updateQuote));
+      serviceInput.addEventListener("change", updateQuote);
+      updateQuote();
+    }
+
+    document.getElementById("createAccountBtn").addEventListener("click", () => {
+      openModal("新增内部账号", `<div class="form-grid">
+        <div class="field"><label>姓名</label><input class="input" placeholder="请输入姓名"></div>
+        <div class="field"><label>角色</label><select class="select"><option>销售</option><option>财务</option><option>管理员</option></select></div>
+        <div class="field full"><label>企业邮箱</label><input class="input" type="email" placeholder="name@weenbox.com"></div>
+        <div class="field full"><label>数据权限</label><select class="select"><option>按角色默认范围</option></select></div>
+      </div>`, "创建账号", () => showToast("内部账号已创建"));
+    });
+
+    function addLog(user, role, action, target) {
+      const body = document.getElementById("logBody");
+      const roleClass = role === "管理员" ? "tag-purple" : role === "财务" ? "tag-orange" : role === "系统事件" ? "tag-gray" : "tag-blue";
+      body.insertAdjacentHTML("afterbegin", `<tr><td>2026-06-11 刚刚</td><td>${user}</td><td><span class="tag ${roleClass}">${role}</span></td><td>${action}</td><td>${target}</td><td><span class="tag tag-green">成功</span></td></tr>`);
+    }
+
+    document.getElementById("roleSwitch").addEventListener("change", event => {
+      currentRole = event.target.value;
+      const profile = roleProfiles[currentRole];
+      document.getElementById("topUserName").textContent = profile.user;
+      document.getElementById("topRoleName").textContent = profile.title;
+      document.getElementById("topAvatar").textContent = profile.short;
+      document.getElementById("sideRoleName").textContent = profile.side;
+      applyRolePermissions();
+      showToast("已切换至" + profile.title + "视角");
+    });
+
+    const initialPage = location.hash.slice(1);
+    applyRolePermissions();
+    if (pageNames[initialPage]) navigate(initialPage);
+    window.addEventListener("hashchange", () => { const page = location.hash.slice(1); if (pageNames[page]) navigate(page); });
+  </script>
+</body>
+</html>

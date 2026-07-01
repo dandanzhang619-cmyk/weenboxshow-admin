@@ -1,0 +1,30 @@
+# Generated previews and captures
+*-preview.png
+*.zip
+screenshots/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Tool caches and temporary files
+.cache/
+.tmp/
+tmp/
+*.log
+*.tmp
+*.bak
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
