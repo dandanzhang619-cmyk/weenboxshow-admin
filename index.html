@@ -980,7 +980,7 @@
         button.textContent = currentRole === "finance" ? "审核" : "详情";
       });
       const createButton = document.getElementById("createPurchaseBtn");
-      if (createButton) createButton.style.display = currentRole === "finance" ? "none" : "inline-flex";
+      if (createButton) createButton.style.display = currentRole === "sales" ? "inline-flex" : "none";
     }
 
     function applyDashboardScope() {
@@ -1030,6 +1030,7 @@
     }));
 
     document.getElementById("createPurchaseBtn").addEventListener("click", () => {
+      if (currentRole !== "sales") return showToast("仅销售可以回填成交订单");
       openModal("回填成交订单", `<div class="form-grid">
         <div class="field full"><label>企业名称</label><input class="input" id="purchaseCompany" placeholder="请输入客户企业全称"></div>
         <div class="field"><label>选择套餐</label><select class="select"><option>普通版 · ¥9,800/年</option><option>企业版 · ¥29,800/年</option><option>自定义版 · 定制报价</option></select></div>
