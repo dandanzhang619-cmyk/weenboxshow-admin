@@ -579,9 +579,9 @@
               <div class="donut-wrap">
                 <div class="donut" id="planDonut"><div class="donut-label"><strong id="donutValue">186</strong><span id="donutCaption">企业总数</span></div></div>
                 <div class="plan-legend">
-                  <div class="plan-row" data-plan-index="0"><div><i style="background:var(--primary)"></i>普通版</div><b>104 · 56%</b></div>
-                  <div class="plan-row" data-plan-index="1"><div><i style="background:#44a785"></i>企业版</div><b>68 · 37%</b></div>
-                  <div class="plan-row" data-plan-index="2"><div><i style="background:#e3a14d"></i>自定义版</div><b>14 · 7%</b></div>
+                  <div class="plan-row" data-plan-index="0"><div><i style="background:var(--primary)"></i>普通版</div><b>56%</b></div>
+                  <div class="plan-row" data-plan-index="1"><div><i style="background:#44a785"></i>企业版</div><b>37%</b></div>
+                  <div class="plan-row" data-plan-index="2"><div><i style="background:#e3a14d"></i>自定义版</div><b>7%</b></div>
                 </div>
               </div>
             </div>
@@ -999,7 +999,7 @@
       document.getElementById("donutValue").textContent = ownSales ? "3" : "186";
       document.getElementById("donutCaption").textContent = ownSales ? "本人客户数" : "企业总数";
       const planRows = document.querySelectorAll(".plan-row b");
-      const planTexts = ownSales ? ["1 · 33%", "1 · 33%", "1 · 34%"] : ["104 · 56%", "68 · 37%", "14 · 7%"];
+      const planTexts = ownSales ? ["33%", "33%", "34%"] : ["56%", "37%", "7%"];
       planRows.forEach((item, index) => { item.textContent = planTexts[index]; });
     }
 
