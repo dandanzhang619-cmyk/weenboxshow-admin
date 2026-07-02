@@ -75,6 +75,9 @@ Use these latest role rules when editing the admin console. They supersede older
 - Backfilled orders enter pending audit status.
 - Finance reviews and approves or rejects pending orders.
 - Approved orders become effective and open/update the customer's package.
+- Finance approval or rejection must notify the original sales owner of the order.
+- Finance approval generates authorization codes based on plugin count: one WeenBox Show plugin gets one authorization code, so multiple plugins generate multiple authorization codes.
+- Rejected orders do not generate authorization codes.
 - One customer keeps only one current order.
 - New purchase, renewal, upgrade, and expansion update the customer's current order configuration instead of creating multiple parallel active orders.
 - One protected system or server requires one WeenBox Show plugin.

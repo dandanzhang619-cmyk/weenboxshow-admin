@@ -189,6 +189,23 @@
       box-shadow: 0 7px 18px rgba(24,24,24,.04);
     }
     .icon-button i { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--yellow); border: 2px solid #fff; border-radius: 50%; }
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      display: none;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      color: #fff;
+      background: var(--red);
+      border: 2px solid #fff;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 13px;
+      text-align: center;
+    }
     .role-switch {
       height: 36px;
       padding: 0 31px 0 11px;
@@ -449,9 +466,29 @@
     .detail-list { display: grid; gap: 0; }
     .detail-row { display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
     .detail-row span { color: var(--text-3); }
+    .detail-row strong { text-align: right; }
     .detail-section { margin-top: 17px; padding: 16px; background: linear-gradient(145deg, #f8f8fa, #f4f2ff); border: 1px solid rgba(123,111,242,.1); border-radius: 16px; }
     .detail-section:first-child { margin-top: 0; }
     .detail-section h4 { margin: 0 0 10px; font-size: 12px; font-weight: 900; }
+    .auth-code-list { display: grid; gap: 8px; margin-top: 8px; }
+    .auth-code-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text-2);
+      font-size: 10px;
+    }
+    .auth-code-item strong { color: var(--text); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .notice-list { display: grid; gap: 10px; }
+    .notice-item { padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .notice-item b { display: block; margin-bottom: 6px; font-size: 12px; }
+    .notice-item p { margin: 0 0 8px; color: var(--text-2); font-size: 11px; line-height: 1.6; }
+    .notice-item span { color: var(--text-3); font-size: 10px; }
     .audit-note { margin: 0 0 14px; padding: 13px 14px; color: #7a4c16; background: var(--orange-soft); border-radius: 13px; font-size: 11px; line-height: 1.65; }
     .inline-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
     .toast {
@@ -511,7 +548,7 @@
       <header class="topbar">
         <div class="crumb">WeenBox Show <b id="pageCrumb">数据总览</b></div>
         <div class="top-actions">
-          <button class="icon-button" title="消息通知">通<i></i></button>
+          <button class="icon-button" id="notificationButton" title="消息通知">通<i></i><span class="notification-badge" id="notificationBadge">0</span></button>
           <select class="role-switch" id="roleSwitch" aria-label="切换演示角色">
             <option value="admin">管理员视角</option>
             <option value="finance">财务视角</option>
@@ -624,10 +661,10 @@
             <div class="table-toolbar"><h3>客户当前订单</h3><div class="filters"><input class="input" placeholder="搜索订单号或企业"><select class="select"><option>全部状态</option><option>待审核</option><option>已生效</option></select><select class="select"><option>全部来源</option><option>线下销售</option><option>销售回填</option><option>代理推广</option></select></div></div>
             <table><thead><tr><th>订单编号</th><th>企业客户</th><th>套餐</th><th>插件数量</th><th>成交来源</th><th>手动成交价</th><th>回填人</th><th>状态</th><th>操作</th></tr></thead>
               <tbody>
-                <tr data-owner="王雪"><td><strong>SO202606110018</strong></td><td>杭州知行科技有限公司</td><td>企业版</td><td><strong>3 个插件</strong></td><td><span class="tag tag-blue">线下销售</span></td><td><strong>¥ 29,800</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606110018" data-company="杭州知行科技有限公司" data-plan="企业版" data-plugins="3 个插件" data-source="线下销售" data-price="¥ 29,800" data-owner="王雪" data-status="已生效" data-proof="HT-20260611-001" data-expire="2027-06-10">详情</button></td></tr>
+                <tr data-owner="王雪"><td><strong>SO202606110018</strong></td><td>杭州知行科技有限公司</td><td>企业版</td><td><strong>3 个插件</strong></td><td><span class="tag tag-blue">线下销售</span></td><td><strong>¥ 29,800</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606110018" data-company="杭州知行科技有限公司" data-plan="企业版" data-plugins="3 个插件" data-source="线下销售" data-price="¥ 29,800" data-owner="王雪" data-status="已生效" data-proof="HT-20260611-001" data-expire="2027-06-10" data-auth-codes="WBS-202606-001-A8K3Q9,WBS-202606-002-M6P2X7,WBS-202606-003-Z4N8R1">详情</button></td></tr>
                 <tr data-owner="王雪"><td><strong>SO202606110017</strong></td><td>上海映界传媒有限公司</td><td>企业版</td><td><strong>3 个插件</strong></td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 29,800</strong></td><td>王雪</td><td><span class="tag tag-orange">待审核</span></td><td><button class="link-button approve-order" data-order="SO202606110017" data-company="上海映界传媒有限公司" data-plan="企业版" data-plugins="3 个插件" data-source="销售回填" data-price="¥ 29,800" data-owner="王雪" data-status="待审核" data-proof="HT-20260611-002" data-expire="2027-06-11">审核</button></td></tr>
-                <tr data-owner="王雪"><td><strong>SO202606100016</strong></td><td>深圳云迹数字有限公司</td><td>自定义版</td><td><strong>8 个插件</strong></td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 68,000</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100016" data-company="深圳云迹数字有限公司" data-plan="自定义版" data-plugins="8 个插件" data-source="销售回填" data-price="¥ 68,000" data-owner="王雪" data-status="已生效" data-proof="HK-20260610-016" data-expire="2027-06-09">详情</button></td></tr>
-                <tr data-owner="华东云创"><td><strong>SO202606100015</strong></td><td>南京盛景信息有限公司</td><td>普通版</td><td><strong>1 个插件</strong></td><td><span class="tag tag-orange">代理推广</span></td><td><strong>¥ 9,800</strong></td><td>华东云创</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100015" data-company="南京盛景信息有限公司" data-plan="普通版" data-plugins="1 个插件" data-source="代理推广" data-price="¥ 9,800" data-owner="华东云创" data-status="已生效" data-proof="AG-20260610-015" data-expire="2027-06-09">详情</button></td></tr>
+                <tr data-owner="王雪"><td><strong>SO202606100016</strong></td><td>深圳云迹数字有限公司</td><td>自定义版</td><td><strong>8 个插件</strong></td><td><span class="tag tag-purple">销售回填</span></td><td><strong>¥ 68,000</strong></td><td>王雪</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100016" data-company="深圳云迹数字有限公司" data-plan="自定义版" data-plugins="8 个插件" data-source="销售回填" data-price="¥ 68,000" data-owner="王雪" data-status="已生效" data-proof="HK-20260610-016" data-expire="2027-06-09" data-auth-codes="WBS-202606-016-C7Q1L2,WBS-202606-017-K9T4V6,WBS-202606-018-P3X8D5,WBS-202606-019-R2M7N4,WBS-202606-020-Y6H3S8,WBS-202606-021-B4E9J1,WBS-202606-022-L8W2C6,WBS-202606-023-Q5A7U3">详情</button></td></tr>
+                <tr data-owner="华东云创"><td><strong>SO202606100015</strong></td><td>南京盛景信息有限公司</td><td>普通版</td><td><strong>1 个插件</strong></td><td><span class="tag tag-orange">代理推广</span></td><td><strong>¥ 9,800</strong></td><td>华东云创</td><td><span class="tag tag-green">已生效</span></td><td><button class="link-button order-detail" data-order="SO202606100015" data-company="南京盛景信息有限公司" data-plan="普通版" data-plugins="1 个插件" data-source="代理推广" data-price="¥ 9,800" data-owner="华东云创" data-status="已生效" data-proof="AG-20260610-015" data-expire="2027-06-09" data-auth-codes="WBS-202606-015-H6J2S5">详情</button></td></tr>
               </tbody>
             </table>
             <div class="pagination"><span>显示 1-4，共 42 条</span><div class="page-buttons"><button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>›</button></div></div>
@@ -669,9 +706,9 @@
             <div class="table-toolbar"><h3>关键操作记录</h3><div class="filters"><input class="input" placeholder="搜索操作人或对象"><select class="select"><option>全部操作</option><option>订单操作</option><option>价格修改</option><option>权限调整</option></select></div></div>
             <table><thead><tr><th>操作时间</th><th>操作人</th><th>角色</th><th>操作类型</th><th>操作对象</th><th>结果</th></tr></thead>
               <tbody id="logBody">
-                <tr><td>2026-06-11 10:35:22</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>审核订单并生效</td><td>SO202606110018</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-11 10:35:22</td><td>周财务</td><td><span class="tag tag-orange">财务</span></td><td>审核订单并生效</td><td>SO202606110018</td><td><span class="tag tag-green">成功</span></td></tr>
                 <tr><td>2026-06-11 09:46:08</td><td>王雪</td><td><span class="tag tag-blue">销售</span></td><td>回填成交订单</td><td>上海映界传媒有限公司</td><td><span class="tag tag-green">成功</span></td></tr>
-                <tr><td>2026-06-10 16:20:41</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>审核订单并生效</td><td>SO202606100016</td><td><span class="tag tag-green">成功</span></td></tr>
+                <tr><td>2026-06-10 16:20:41</td><td>周财务</td><td><span class="tag tag-orange">财务</span></td><td>审核订单并生效</td><td>SO202606100016</td><td><span class="tag tag-green">成功</span></td></tr>
                 <tr><td>2026-06-09 14:12:30</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>修改套餐额度</td><td>企业版 2 系统 → 3 系统</td><td><span class="tag tag-green">成功</span></td></tr>
                 <tr><td>2026-06-08 11:06:14</td><td>陈管理员</td><td><span class="tag tag-purple">管理员</span></td><td>停用内部账号</td><td>李明</td><td><span class="tag tag-green">成功</span></td></tr>
               </tbody>
@@ -726,6 +763,10 @@
       sales: ["dashboard", "customers", "orders"]
     };
     let currentRole = "admin";
+    const salesNotifications = [
+      { type: "success", order: "SO202606110018", company: "杭州知行科技有限公司", message: "订单已审核通过，已生成 3 个插件授权码。", time: "06-11 10:35", unread: true },
+      { type: "success", order: "SO202606100016", company: "深圳云迹数字有限公司", message: "订单已审核通过，已生成 8 个插件授权码。", time: "06-10 16:20", unread: true }
+    ];
     const modal = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
     const modalBody = document.getElementById("modalBody");
@@ -749,6 +790,42 @@
       toast.classList.add("show");
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notificationBadge");
+      const unreadCount = salesNotifications.filter(item => item.unread).length;
+      badge.textContent = unreadCount;
+      badge.style.display = currentRole === "sales" && unreadCount > 0 ? "block" : "none";
+    }
+
+    function addSalesNotification({ type, order, company, message }) {
+      salesNotifications.unshift({
+        type,
+        order,
+        company,
+        message,
+        time: "刚刚",
+        unread: true
+      });
+      updateNotificationBadge();
+    }
+
+    function openSalesNotifications() {
+      if (currentRole !== "sales") {
+        showToast("销售审核通知仅销售视角可查看");
+        return;
+      }
+      const content = salesNotifications.length ? salesNotifications.map(item => `
+        <div class="notice-item">
+          <b>${item.company} · ${item.type === "success" ? "审核通过" : "审核驳回"}</b>
+          <p>${item.message}</p>
+          <span>${item.order} · ${item.time}</span>
+        </div>`).join("") : `<p class="audit-note">暂无订单审核通知。</p>`;
+      openModal("我的订单通知", `<div class="notice-list">${content}</div>`, "知道了", () => {
+        salesNotifications.forEach(item => { item.unread = false; });
+        updateNotificationBadge();
+      });
     }
 
     function openModal(title, body, actionLabel = "确认", action = null, hideAction = false) {
@@ -1014,6 +1091,7 @@
       applyDashboardScope();
       const activePage = document.querySelector(".page.active").id;
       if (!allowed.includes(activePage)) navigate("dashboard");
+      updateNotificationBadge();
     }
 
     document.querySelectorAll(".detail-btn").forEach(button => button.addEventListener("click", () => {
@@ -1050,6 +1128,43 @@
       showToast(`${button.dataset.company} 的回填订单已打开`);
     }));
 
+    function parsePluginCount(value) {
+      const match = String(value || "").match(/\d+/);
+      return Math.max(Number(match?.[0]) || 1, 1);
+    }
+
+    function generateAuthCodes(order, pluginCount) {
+      const suffixSource = String(order || "SO000000000000").replace(/\D/g, "").slice(-6) || "000000";
+      return Array.from({ length: pluginCount }, (_, index) => {
+        const serial = String(index + 1).padStart(3, "0");
+        const seed = (Number(suffixSource.slice(-4)) + index * 137).toString(36).toUpperCase().padStart(4, "0");
+        return `WBS-202607-${serial}-${seed}`;
+      });
+    }
+
+    function authCodeMarkup(data) {
+      const codes = (data.authCodes || "").split(",").map(item => item.trim()).filter(Boolean);
+      if (!codes.length) {
+        return `<div class="detail-section">
+          <h4>授权码</h4>
+          <div class="detail-list">
+            <div class="detail-row"><span>生成规则</span><strong>财务审核通过后生成</strong></div>
+            <div class="detail-row"><span>当前状态</span><strong>暂无授权码</strong></div>
+          </div>
+        </div>`;
+      }
+      return `<div class="detail-section">
+        <h4>授权码</h4>
+        <div class="detail-list">
+          <div class="detail-row"><span>生成数量</span><strong>${codes.length} 个授权码</strong></div>
+          <div class="detail-row"><span>绑定规则</span><strong>一个插件对应一个授权码</strong></div>
+        </div>
+        <div class="auth-code-list">
+          ${codes.map((code, index) => `<div class="auth-code-item"><span>插件 ${index + 1}</span><strong>${code}</strong><span class="tag tag-green">未使用</span></div>`).join("")}
+        </div>
+      </div>`;
+    }
+
     function orderDetailMarkup(data, statusLabel = data.status) {
       return `<div class="detail-section">
         <h4>订单信息</h4>
@@ -1075,9 +1190,10 @@
         <h4>生效规则</h4>
         <div class="detail-list">
           <div class="detail-row"><span>订单规则</span><strong>一个客户仅保留一笔当前订单</strong></div>
-          <div class="detail-row"><span>插件开通</span><strong>审核通过后按插件数量开通</strong></div>
+          <div class="detail-row"><span>插件开通</span><strong>审核通过后按插件数量开通，并为每个插件生成授权码</strong></div>
         </div>
-      </div>`;
+      </div>
+      ${authCodeMarkup(data)}`;
     }
 
     document.querySelectorAll(".order-detail").forEach(button => button.addEventListener("click", () => {
@@ -1092,8 +1208,17 @@
       currentAuditButton.className = "link-button order-detail";
       currentAuditButton.textContent = "详情";
       currentAuditButton.dataset.status = "已生效";
+      const pluginCount = parsePluginCount(currentAuditButton.dataset.plugins);
+      const authCodes = generateAuthCodes(currentAuditButton.dataset.order, pluginCount);
+      currentAuditButton.dataset.authCodes = authCodes.join(",");
       showToast(`${currentAuditButton.dataset.company} 的订单已审核生效`);
-      addLog("陈管理员", "管理员", "审核订单并生效", currentAuditButton.dataset.company);
+      addSalesNotification({
+        type: "success",
+        order: currentAuditButton.dataset.order,
+        company: currentAuditButton.dataset.company,
+        message: `订单已审核通过，已生成 ${authCodes.length} 个插件授权码。`
+      });
+      addLog("周财务", "财务", "审核订单并生效", currentAuditButton.dataset.company);
       currentAuditButton = null;
     }
 
@@ -1104,8 +1229,15 @@
       currentAuditButton.textContent = "详情";
       currentAuditButton.className = "link-button order-detail";
       currentAuditButton.dataset.status = "已驳回";
+      currentAuditButton.dataset.authCodes = "";
       showToast(`${currentAuditButton.dataset.company} 的订单已驳回`);
-      addLog("陈管理员", "管理员", "驳回订单", currentAuditButton.dataset.company);
+      addSalesNotification({
+        type: "reject",
+        order: currentAuditButton.dataset.order,
+        company: currentAuditButton.dataset.company,
+        message: "订单被财务驳回，未生成授权码，请查看原因并重新处理。"
+      });
+      addLog("周财务", "财务", "驳回订单", currentAuditButton.dataset.company);
       currentAuditButton = null;
       closeModal();
     }
@@ -1219,6 +1351,7 @@
       applyRolePermissions();
       showToast("已切换至" + profile.title + "视角");
     });
+    document.getElementById("notificationButton").addEventListener("click", openSalesNotifications);
 
     const initialPage = location.hash.slice(1);
     applyRolePermissions();

@@ -58,6 +58,23 @@
 
 `GET /api/orders/{orderId}`
 
+返回中需要包含订单授权码列表。待审核和已驳回订单返回空数组。
+
+```json
+{
+  "orderNo": "SO202606110018",
+  "status": "active",
+  "pluginCount": 3,
+  "authorizationCodes": [
+    {
+      "code": "WBS-202606-001-A8K3Q9",
+      "pluginIndex": 1,
+      "status": "unused"
+    }
+  ]
+}
+```
+
 ### 回填成交订单
 
 `POST /api/orders/backfill`
@@ -87,6 +104,48 @@
 {
   "result": "approved",
   "comment": "信息核对无误，同意订单生效"
+}
+```
+
+规则：
+
+- `result=approved` 时，后端按订单 `pluginCount` 生成授权码。
+- 一个插件生成一个授权码，授权码数量必须等于插件数量。
+- `result=rejected` 时不生成授权码。
+- 审核完成后必须给订单回填销售生成一条审核结果通知。
+
+### 销售订单通知
+
+`GET /api/notifications?scope=self&type=order_audit`
+
+返回：
+
+```json
+{
+  "unreadCount": 2,
+  "items": [
+    {
+      "id": "n_001",
+      "orderNo": "SO202606110017",
+      "companyName": "上海映界传媒有限公司",
+      "result": "approved",
+      "message": "订单已审核通过，已生成 3 个插件授权码。",
+      "createdAt": "2026-06-11T10:35:00+08:00",
+      "read": false
+    }
+  ]
+}
+```
+
+### 标记通知已读
+
+`POST /api/notifications/mark-read`
+
+请求：
+
+```json
+{
+  "ids": ["n_001", "n_002"]
 }
 ```
 
